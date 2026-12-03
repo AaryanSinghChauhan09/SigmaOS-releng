@@ -28,8 +28,8 @@ pub struct KeyPairPlan {
 impl Default for KeyPairPlan {
     fn default() -> Self {
         Self {
-            common_name: "Arch Linux Secure Boot Signing".into(),
-            organization: "Arch Linux".into(),
+            common_name: "SigmaOS Secure Boot Signing".into(),
+            organization: "SigmaOS".into(),
             days: 3650,
             key_type: "rsa:2048".into(),
             out_dir: "signing".into(),
@@ -77,7 +77,7 @@ pub fn plan_key_pair(plan: &KeyPairPlan) -> (KeyPairPlan, Vec<String>) {
 pub fn plan_cert_enrollment(cert_path: &str) -> CertPlan {
     CertPlan {
         cert: cert_path.to_string(),
-        description: "Arch Linux Release Engineering".into(),
+        description: "SigmaOS Release Engineering".into(),
     }
 }
 

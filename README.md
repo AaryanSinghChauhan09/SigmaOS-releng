@@ -1,6 +1,6 @@
 # SigmaOS-releng
 
-SigmaOS releng component (Arch Linux inspired)
+SigmaOS releng component (SigmaOS inspired)
 
 - **Category:** DevOps
 - **Engine:** release_engineering

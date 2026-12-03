@@ -39,8 +39,8 @@ pub struct MirrorGroup {
     pub list: Vec<Mirror>,
 }
 
-const MIRRORS_URL: &str = "https://archlinux.org/mirrors/status/json";
-const RELEASES_URL: &str = "https://archlinux.org/releng/releases/json/";
+const MIRRORS_URL: &str = "https://mirror.sigmaos.org/mirrors/status/json";
+const RELEASES_URL: &str = "https://mirror.sigmaos.org/releng/releases/json/";
 
 #[derive(Deserialize)]
 struct ReleasesResponse {
@@ -172,18 +172,18 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
 
     // :main + :main_x86_64
     s.push_str(":main\niseq ${cpuarch} x86_64 && goto main_x86_64 || goto main_i686\n\n");
-    s.push_str(":main_x86_64\nmenu Arch Linux Netboot\n");
+    s.push_str(":main_x86_64\nmenu SigmaOS Netboot\n");
     s.push_str("item --gap Settings\nitem --gap Architecture: x86_64\n");
     s.push_str("item set_release Release: ${release}\n");
     s.push_str("isset ${mirrorurl} && item set_mirror Mirror: ${mirrorurl} || item set_mirror Choose a mirror\n");
     s.push_str("item set_options Boot options: ${extrabootoptions}\nitem\n");
-    s.push_str("isset ${mirrorurl} && item boot Boot Arch Linux || item --gap Boot Arch Linux\n");
+    s.push_str("isset ${mirrorurl} && item boot Boot SigmaOS || item --gap Boot SigmaOS\n");
     s.push_str("item shell Drop to iPXE shell\nitem reboot Reboot\nitem exit Exit iPXE\n");
     s.push_str("isset ${mirrorurl} && choose --default set_options selected || choose --default set_mirror selected || goto shell\n");
     s.push_str("goto ${selected} || goto main\n\n");
 
     // :main_i686
-    s.push_str(":main_i686\nmenu Arch Linux Netboot\nitem --gap ERROR: i686 is no longer supported!\n");
+    s.push_str(":main_i686\nmenu SigmaOS Netboot\nitem --gap ERROR: i686 is no longer supported!\n");
     s.push_str("item shell Drop to iPXE shell\nitem reboot Reboot\nitem exit Exit iPXE\n");
     s.push_str("choose --default shell selected || goto shell\ngoto ${selected} || goto main\n\n");
 
@@ -192,7 +192,7 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
     s.push_str(":reboot\nreboot\n\n:exit\nexit\n\n");
 
     // :set_release
-    s.push_str(":set_release\nmenu Arch Linux Netboot: Select Release\nitem back back\nitem\nitem --gap Available releases:\n");
+    s.push_str(":set_release\nmenu SigmaOS Netboot: Select Release\nitem back back\nitem\nitem --gap Available releases:\n");
     for r in releases {
         s.push_str(&format!("item {} {}\n", r.version, r.version));
     }
@@ -201,7 +201,7 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
 
     // :set_mirror / :select_mirror_country
     s.push_str(":set_mirror\ngoto select_mirror_country\n\n");
-    s.push_str(":select_mirror_country\nmenu Arch Linux Netboot: Select Mirror\nitem back back\nitem\n");
+    s.push_str(":select_mirror_country\nmenu SigmaOS Netboot: Select Mirror\nitem back back\nitem\n");
     s.push_str("item --gap Custom Configuration:\nitem custom Enter mirror URL\nitem\nitem --gap Select Mirror By Country:\n");
     for g in mirrors_by_country {
         if g.grouper.is_empty() {
@@ -228,7 +228,7 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
         } else {
             s.push_str(&format!(":select_mirror_url_{}\nset countryname {}\n", g.grouper, g.grouper_name));
         }
-        s.push_str("menu Arch Linux Netboot: Select Mirror\nitem back back\nitem\n");
+        s.push_str("menu SigmaOS Netboot: Select Mirror\nitem back back\nitem\n");
         s.push_str("item --gap Available mirrors in ${countryname}\n");
         for m in &g.list {
             s.push_str(&format!("item {} {}\n", m.url, m.name));
@@ -242,7 +242,7 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
 
     // :boot — the actual netboot fetch sequence (upstream template).
     s.push_str(":boot\n");
-    s.push_str("echo Booting Arch Linux x86_64 ${release} from ${mirrorurl}\necho\n");
+    s.push_str("echo Booting SigmaOS x86_64 ${release} from ${mirrorurl}\necho\n");
     for (file, sig) in [
         ("vmlinuz-linux", "vmlinuz-linux.ipxe.sig"),
         ("amd-ucode.img", "amd-ucode.img.ipxe.sig"),

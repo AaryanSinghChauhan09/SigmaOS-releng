@@ -3,7 +3,7 @@ name = "SigmaOS-releng"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS releng component (Arch Linux inspired)"
+description = "SigmaOS releng component (SigmaOS inspired)"
 upstream = ["https://github.com/archlinux/releng"]
 
 [contract]
