@@ -16,6 +16,6 @@ pub mod codesign;
 pub mod error;
 pub mod ipxe;
 
-pub use codesign::{CertPlan, KeyPairPlan, plan_cert_enrollment, plan_key_pair};
+pub use codesign::{plan_cert_enrollment, plan_key_pair, CertPlan, KeyPairPlan};
 pub use error::RelengError;
-pub use ipxe::{Mirror, MirrorGroup, Release, generate_ipxe, group_mirrors, render_ipxe};
+pub use ipxe::{generate_ipxe, group_mirrors, render_ipxe, Mirror, MirrorGroup, Release};

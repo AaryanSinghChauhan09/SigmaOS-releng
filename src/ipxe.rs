@@ -74,7 +74,9 @@ struct MirrorEntry {
 }
 
 /// Fetch available releases (newest first), matching upstream ordering.
-pub fn fetch_releases(client: &reqwest::blocking::Client) -> Result<Vec<Release>, crate::RelengError> {
+pub fn fetch_releases(
+    client: &reqwest::blocking::Client,
+) -> Result<Vec<Release>, crate::RelengError> {
     let resp: ReleasesResponse = client.get(RELEASES_URL).send()?.json()?;
     let mut releases: Vec<Release> = resp
         .releases
@@ -91,7 +93,9 @@ pub fn fetch_releases(client: &reqwest::blocking::Client) -> Result<Vec<Release>
 }
 
 /// Fetch active HTTP mirrors that carry ISO images.
-pub fn fetch_mirrors(client: &reqwest::blocking::Client) -> Result<Vec<Mirror>, crate::RelengError> {
+pub fn fetch_mirrors(
+    client: &reqwest::blocking::Client,
+) -> Result<Vec<Mirror>, crate::RelengError> {
     let resp: MirrorsResponse = client.get(MIRRORS_URL).send()?.json()?;
     let mut mirrors: Vec<Mirror> = resp
         .urls
@@ -166,7 +170,10 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
     s.push_str("cpuid --ext 29 && set cpuarch x86_64 || set cpuarch i686\n\n");
     s.push_str("# allow only trusted images\nimgtrust\n\n");
     s.push_str("# initial options\n");
-    s.push_str(&format!("set release {}\n", releases.first().map(|r| r.version.as_str()).unwrap_or("")));
+    s.push_str(&format!(
+        "set release {}\n",
+        releases.first().map(|r| r.version.as_str()).unwrap_or("")
+    ));
     s.push_str("set extrabootoptions ip=dhcp net.ifnames=0 BOOTIF=01-${netX/mac}\n");
     s.push_str("set countrycode\n\n");
 
@@ -183,7 +190,9 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
     s.push_str("goto ${selected} || goto main\n\n");
 
     // :main_i686
-    s.push_str(":main_i686\nmenu SigmaOS Netboot\nitem --gap ERROR: i686 is no longer supported!\n");
+    s.push_str(
+        ":main_i686\nmenu SigmaOS Netboot\nitem --gap ERROR: i686 is no longer supported!\n",
+    );
     s.push_str("item shell Drop to iPXE shell\nitem reboot Reboot\nitem exit Exit iPXE\n");
     s.push_str("choose --default shell selected || goto shell\ngoto ${selected} || goto main\n\n");
 
@@ -201,7 +210,9 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
 
     // :set_mirror / :select_mirror_country
     s.push_str(":set_mirror\ngoto select_mirror_country\n\n");
-    s.push_str(":select_mirror_country\nmenu SigmaOS Netboot: Select Mirror\nitem back back\nitem\n");
+    s.push_str(
+        ":select_mirror_country\nmenu SigmaOS Netboot: Select Mirror\nitem back back\nitem\n",
+    );
     s.push_str("item --gap Custom Configuration:\nitem custom Enter mirror URL\nitem\nitem --gap Select Mirror By Country:\n");
     for g in mirrors_by_country {
         if g.grouper.is_empty() {
@@ -218,7 +229,9 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
     s.push_str(":enter_mirror_url\nset countrycode\n");
     s.push_str("echo Enter the mirror URL including the trailing slash.\n");
     s.push_str("echo Example: http://some.host/archlinux/\necho\n");
-    s.push_str("echo -n Mirror URL: ${} && read mirrorurl || goto select_mirror_country\ngoto main\n\n");
+    s.push_str(
+        "echo -n Mirror URL: ${} && read mirrorurl || goto select_mirror_country\ngoto main\n\n",
+    );
 
     // :select_mirror_url + per-country blocks
     s.push_str(":select_mirror_url\ngoto select_mirror_url_${countrycode} || goto select_mirror_country\n\n");
@@ -226,7 +239,10 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
         if g.grouper.is_empty() {
             s.push_str(":select_mirror_url_00\nset countryname Global\n");
         } else {
-            s.push_str(&format!(":select_mirror_url_{}\nset countryname {}\n", g.grouper, g.grouper_name));
+            s.push_str(&format!(
+                ":select_mirror_url_{}\nset countryname {}\n",
+                g.grouper, g.grouper_name
+            ));
         }
         s.push_str("menu SigmaOS Netboot: Select Mirror\nitem back back\nitem\n");
         s.push_str("item --gap Available mirrors in ${countryname}\n");
@@ -238,7 +254,9 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
     }
 
     // :set_options
-    s.push_str("\n:set_options\necho -n Boot options: ${} && read extrabootoptions ||\ngoto main\n\n");
+    s.push_str(
+        "\n:set_options\necho -n Boot options: ${} && read extrabootoptions ||\ngoto main\n\n",
+    );
 
     // :boot — the actual netboot fetch sequence (upstream template).
     s.push_str(":boot\n");
@@ -258,7 +276,11 @@ pub fn render_ipxe(releases: &[Release], mirrors_by_country: &[MirrorGroup]) -> 
         };
         s.push_str(&format!(
             "{} ${{mirrorurl}}iso/${{release}}/arch/boot/{remote} || goto failed_download\n",
-            if file == "vmlinuz-linux" { "kernel" } else { "initrd" }
+            if file == "vmlinuz-linux" {
+                "kernel"
+            } else {
+                "initrd"
+            }
         ));
         s.push_str(&format!(
             "imgverify {} ${{mirrorurl}}iso/${{release}}/arch/boot/{remote}.sig || goto failed_verify\n",
@@ -290,9 +312,24 @@ mod tests {
     #[test]
     fn test_group_mirrors_by_country() {
         let mirrors = vec![
-            Mirror { url: "http://de/".into(), name: "DE Mirror".into(), country_code: "DE".into(), country: "Germany".into() },
-            Mirror { url: "http://us/".into(), name: "US Mirror".into(), country_code: "US".into(), country: "United States".into() },
-            Mirror { url: "http://de2/".into(), name: "DE2".into(), country_code: "DE".into(), country: "Germany".into() },
+            Mirror {
+                url: "http://de/".into(),
+                name: "DE Mirror".into(),
+                country_code: "DE".into(),
+                country: "Germany".into(),
+            },
+            Mirror {
+                url: "http://us/".into(),
+                name: "US Mirror".into(),
+                country_code: "US".into(),
+                country: "United States".into(),
+            },
+            Mirror {
+                url: "http://de2/".into(),
+                name: "DE2".into(),
+                country_code: "DE".into(),
+                country: "Germany".into(),
+            },
         ];
         let groups = group_mirrors(&mirrors);
         assert_eq!(groups.len(), 2);
@@ -302,11 +339,19 @@ mod tests {
 
     #[test]
     fn test_render_ipxe_contains_boot_section() {
-        let releases = vec![Release { version: "2025.01.01".into(), release_date: "2025-01-01".into() }];
+        let releases = vec![Release {
+            version: "2025.01.01".into(),
+            release_date: "2025-01-01".into(),
+        }];
         let groups = vec![MirrorGroup {
             grouper: "DE".into(),
             grouper_name: "Germany".into(),
-            list: vec![Mirror { url: "http://m/".into(), name: "M".into(), country_code: "DE".into(), country: "Germany".into() }],
+            list: vec![Mirror {
+                url: "http://m/".into(),
+                name: "M".into(),
+                country_code: "DE".into(),
+                country: "Germany".into(),
+            }],
         }];
         let out = render_ipxe(&releases, &groups);
         assert!(out.contains("#!ipxe"));

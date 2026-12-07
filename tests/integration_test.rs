@@ -1,20 +1,39 @@
 //! Integration tests for sigmaos-releng.
 
-use releng::{Mirror, MirrorGroup, Release, group_mirrors, plan_cert_enrollment, plan_key_pair, render_ipxe, KeyPairPlan};
+use releng::{
+    group_mirrors, plan_cert_enrollment, plan_key_pair, render_ipxe, KeyPairPlan, Mirror,
+    MirrorGroup, Release,
+};
 
 fn mirror(url: &str, name: &str, cc: &str, country: &str) -> Mirror {
-    Mirror { url: url.into(), name: name.into(), country_code: cc.into(), country: country.into() }
+    Mirror {
+        url: url.into(),
+        name: name.into(),
+        country_code: cc.into(),
+        country: country.into(),
+    }
 }
 
 #[test]
 fn test_ipxe_full_render() {
     let releases = vec![
-        Release { version: "2025.06.01".into(), release_date: "2025-06-01".into() },
-        Release { version: "2025.05.01".into(), release_date: "2025-05-01".into() },
+        Release {
+            version: "2025.06.01".into(),
+            release_date: "2025-06-01".into(),
+        },
+        Release {
+            version: "2025.05.01".into(),
+            release_date: "2025-05-01".into(),
+        },
     ];
     let groups = group_mirrors(&[
         mirror("http://mirror.de/archlinux/", "mirror.de", "DE", "Germany"),
-        mirror("http://mirror.us/archlinux/", "mirror.us", "US", "United States"),
+        mirror(
+            "http://mirror.us/archlinux/",
+            "mirror.us",
+            "US",
+            "United States",
+        ),
     ]);
     let out = render_ipxe(&releases, &groups);
     // Structure checks mirroring upstream template.
@@ -41,7 +60,10 @@ fn test_mirror_grouping_sorted() {
 
 #[test]
 fn test_codesign_plan_commands() {
-    let plan = KeyPairPlan { common_name: "Test CA".into(), ..Default::default() };
+    let plan = KeyPairPlan {
+        common_name: "Test CA".into(),
+        ..Default::default()
+    };
     let (_, cmds) = plan_key_pair(&plan);
     assert!(cmds.iter().any(|c| c.contains("Test CA")));
 }
