@@ -1,8 +1,7 @@
 //! Integration tests for sigmaos-releng.
 
 use releng::{
-    group_mirrors, plan_cert_enrollment, plan_key_pair, render_ipxe, KeyPairPlan, Mirror,
-    MirrorGroup, Release,
+    group_mirrors, plan_cert_enrollment, plan_key_pair, render_ipxe, KeyPairPlan, Mirror, Release,
 };
 
 fn mirror(url: &str, name: &str, cc: &str, country: &str) -> Mirror {
