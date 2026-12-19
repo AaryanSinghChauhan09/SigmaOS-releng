@@ -1,6 +1,6 @@
 ---
 name: sigmaos-releng-maintenance
-description: Maintain SigmaOS-releng (system): SigmaOS releng component (SigmaOS inspired)
+description: "Maintain SigmaOS-releng (system): SigmaOS releng component (SigmaOS inspired)"
 ---
 
 # SigmaOS-releng Maintenance & Parity Skill
