@@ -1,6 +1,6 @@
 # SigmaOS-releng
 
-SigmaOS releng component (SigmaOS inspired)
+Error types for the releng component.
 
 ## Overview
 
