@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS releng component (SigmaOS inspired)
+- **Description:** Rust implementation of `archlinux/releng` release-engineering tooling
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-releng` · Version `0.1.0` · Kind `release_engineering` · Category `DevOps`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
