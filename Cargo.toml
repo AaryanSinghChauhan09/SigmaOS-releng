@@ -3,7 +3,7 @@ name = "SigmaOS-releng"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS releng component"
+description = "Rust implementation of `archlinux/releng` release-engineering tooling"
 
 [lib]
 name = "releng"
