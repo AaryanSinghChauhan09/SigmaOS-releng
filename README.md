@@ -1,6 +1,6 @@
 # SigmaOS-releng
 
-- **Description:** Error types for the releng component
+- **Description:** Rust implementation of `archlinux/releng` release-engineering tooling
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 4 source file(s), ~521 non-empty LOC
 - **Tests:** `tests/` present
