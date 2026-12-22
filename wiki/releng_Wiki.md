@@ -4,7 +4,7 @@ SigmaOS releng component (SigmaOS inspired)
 
 ## Component contract
 
-- **Provides:** ipxe-generator, codesign-plan, release-model
+- **Provides:** `ipxe-generator`, `codesign-plan`, `release-model`
 - **Maturity:** Implemented
 - **Language:** rust
 
